@@ -45,26 +45,48 @@ export default defineType({
       group: 'content',
       validation: (rule) => rule.max(500),
     }),
+    // THE post image — one field, one shape. The site shows it at 16:9 on the
+    // post page banner, on every /blog card and as the social-share card, so a
+    // 16:9 upload is never cropped anywhere. Dimensions are read from the asset
+    // id (image-<hash>-<W>x<H>-<ext>), so the check needs no extra fetch.
     defineField({
       name: 'featuredImage',
-      title: 'Featured Image',
-      type: 'imageWithAlt',
-      group: 'content',
-    }),
-    // Card image — its own asset, never borrowed from featuredImage (image
-    // integrity rule). Slots: /blog featured card 4:3, /blog grid cards 3:2,
-    // page-builder blog feed 4:3. Hotspot drives the 3:2 trim.
-    defineField({
-      name: 'thumbnail',
-      title: 'Thumbnail (cards)',
+      title: 'Image (16:9)',
       type: 'imageWithAlt',
       group: 'content',
       description:
-        'Shown on blog cards (the Blog page and any blog feed). Upload a 4:3 image, 1200 × 900 px ' +
-        '(minimum 800 × 600), JPG or WebP under 400 KB. Smaller cards trim it to 3:2, removing about ' +
-        '1/9 of the height from the top and from the bottom, so keep text and faces inside the ' +
-        'central 1200 × 800 band. Set the hotspot to move the trim. The Featured Image above stays ' +
-        'the full-width banner on the post page.',
+        'One image for the whole post: the banner on the post page, the card on the Blog page and ' +
+        'the link preview on WhatsApp / LinkedIn. Upload it at 16:9 — 1600 × 900 px (minimum ' +
+        '1200 × 675), JPG or WebP under 400 KB — and it is shown whole everywhere, never cropped. ' +
+        'Any other shape is trimmed to 16:9 around the hotspot, which can cut off text or a logo.',
+      validation: (rule) =>
+        rule
+          .custom((value: {image?: {asset?: {_ref?: string}}} | undefined) => {
+            const m = value?.image?.asset?._ref?.match(/-(\d+)x(\d+)-[a-z0-9]+$/)
+            if (!m) return true
+            const [w, h] = [Number(m[1]), Number(m[2])]
+            const problems: string[] = []
+            if (Math.abs(w / h - 16 / 9) > 0.03) {
+              problems.push(
+                `it is ${w} × ${h}, not 16:9, so the site will trim it (text or logos near the edges may be cut)`,
+              )
+            }
+            if (w < 1200) problems.push(`it is only ${w} px wide and will look soft (minimum 1200 px)`)
+            return problems.length ? `Check this image: ${problems.join('; ')}.` : true
+          })
+          .warning(),
+    }),
+    // Retired 2026-11: cards now use the Image above. Kept (hidden, read-only)
+    // so existing data is not flagged as an unknown field; safe to delete from
+    // the schema once the values are unset.
+    defineField({
+      name: 'thumbnail',
+      title: 'Thumbnail (retired)',
+      type: 'imageWithAlt',
+      group: 'content',
+      deprecated: {reason: 'Cards use the post Image (16:9) now.'},
+      readOnly: true,
+      hidden: true,
     }),
     defineField({
       name: 'body',
