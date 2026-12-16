@@ -41,6 +41,13 @@ const iconTokenOptions = [
   {title: 'Home · Interlocking rings (partnership)', value: 'home-partnership'},
   {title: 'Home · Globe on horizon (global, local)', value: 'home-global-local'},
   {title: 'Home · Truss (engineering)', value: 'home-engineering'},
+  {title: 'iTower · LED screen', value: 'itower-led'},
+  {title: 'iTower · Branding (badge)', value: 'itower-branding'},
+  {title: 'iTower · Wayfinding (signpost)', value: 'itower-wayfinding'},
+  {title: 'iTower · Visibility (eye)', value: 'itower-visibility'},
+  {title: 'iTower · Office building', value: 'itower-office'},
+  {title: 'iTower · Floor plate (layers)', value: 'itower-floor-plate'},
+  {title: 'iTower · Floors (layers + arrows)', value: 'itower-floors'},
   {title: 'Crown · Status (clock)', value: 'crown-status'},
   {title: 'Crown · Land plot (grid)', value: 'crown-land'},
   {title: 'Crown · Towers (cube)', value: 'crown-towers'},
@@ -947,6 +954,23 @@ export const signatureFeatureBlock = defineType({
     defineField({name: 'heading', title: 'Heading', type: 'string', validation: (rule) => rule.required()}),
     defineField({name: 'body', title: 'Body', type: 'text', rows: 4}),
     defineField({name: 'items', title: 'Items', type: 'array', of: [defineArrayMember({type: 'string'})]}),
+    defineField({
+      name: 'features',
+      title: 'Icon features',
+      description: 'Short labels with an icon, shown in a row under the text. When filled, they replace the plain "Items" list.',
+      type: 'array',
+      hidden: deadHere('features'),
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({name: 'icon', title: 'Icon', type: 'string', options: {list: iconTokenOptions}}),
+            defineField({name: 'label', title: 'Label', type: 'string', validation: (rule) => rule.required()}),
+          ],
+          preview: {select: {title: 'label', subtitle: 'icon'}},
+        }),
+      ],
+    }),
     textStyleField('eyebrowStyle', 'Eyebrow'),
     textStyleField('headingStyle', 'Heading'),
     textStyleField('bodyStyle', 'Body'),
@@ -1170,6 +1194,34 @@ export const masterPlanBlock = defineType({
         textStyleField('eyebrowStyle', 'Eyebrow'),
         textStyleField('headingStyle', 'Heading'),
         textStyleField('bodyStyle', 'Body'),
+      ],
+    }),
+    defineField({
+      name: 'summary',
+      title: 'Summary cards',
+      description: 'Icon cards beside the plan. When at least one card is filled, the section switches to the light layout and the area statement tables are not shown.',
+      type: 'object',
+      fieldsets: [textStylesFieldset],
+      fields: [
+        defineField({name: 'title', title: 'Title', type: 'string'}),
+        defineField({
+          name: 'cards',
+          title: 'Cards',
+          type: 'array',
+          of: [
+            defineArrayMember({
+              type: 'object',
+              fields: [
+                defineField({name: 'icon', title: 'Icon', type: 'string', options: {list: iconTokenOptions}}),
+                defineField({name: 'label', title: 'Label', type: 'string', validation: (rule) => rule.required()}),
+                defineField({name: 'note', title: 'Note (unit)', type: 'string'}),
+                defineField({name: 'value', title: 'Value', type: 'string', validation: (rule) => rule.required()}),
+              ],
+              preview: {select: {title: 'label', subtitle: 'value'}},
+            }),
+          ],
+        }),
+        textStyleField('titleStyle', 'Title'),
       ],
     }),
     defineField({

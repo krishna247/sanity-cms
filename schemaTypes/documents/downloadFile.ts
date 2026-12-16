@@ -47,7 +47,7 @@ export default defineType({
       name: 'title',
       title: 'Title',
       type: 'string',
-      description: 'For editors only, e.g. "SAS Crown brochure". Used to suggest the filename.',
+      description: 'E.g. "SAS Crown Brochure". Shown in the browser tab when a PDF is opened (a note in brackets at the end is left out), and used to suggest the filename.',
       validation: (rule) => rule.required(),
     }),
     defineField({

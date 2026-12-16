@@ -38,7 +38,7 @@ export const DEAD_SLOTS: Record<string, Record<string, string[]>> = {
   'page-privacy': {proseBlock: HEAD_ALL, ctaBlock: ['head.eyebrow', 'head.heading', 'note']},
   'page-terms': {proseBlock: HEAD_ALL, ctaBlock: ['head.eyebrow', 'head.heading', 'note']},
   'page-cookies': {proseBlock: HEAD_ALL, ctaBlock: ['head.eyebrow', 'head.heading', 'note']},
-  'project-sas-crown': {...PROJECT, floorPlansBlock: ['plans[].placeholder']},
+  'project-sas-crown': {...PROJECT, floorPlansBlock: ['plans[].placeholder'], signatureFeatureBlock: ['features']},
   'project-sas-itower': {...PROJECT},
 }
 
